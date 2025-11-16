@@ -1,0 +1,18 @@
+# Direktori root dari proyek Anda. `.` berarti direktori saat ini.
+root = "."
+# Direktori sementara untuk menyimpan binary yang di-compile.
+tmp_dir = "tmp"
+
+[build]
+# Perintah untuk menjalankan binary Anda.
+cmd = "go build -o ./tmp/main main.go && chmod +x ./tmp/main"
+# Nama binary yang akan dieksekusi dari dalam tmp_dir.
+bin = "./tmp/main"
+# Tonton semua file .go di semua subdirektori.
+include_ext = ["go", "tpl", "tmpl", "html"]
+# Abaikan folder tmp.
+exclude_dir = ["assets", "tmp", "vendor"]
+
+[log]
+# Tampilkan log waktu.
+time = true

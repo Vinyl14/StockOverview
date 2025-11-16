@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock Overview Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://unpkg.com/htmx.org/dist/ext/remove-me.js"></script>
+    <style>
+      .htmx-indicator {
+        opacity: 0;
+        transition: opacity 200ms ease-in;
+      }
+      .htmx-request .htmx-indicator {
+        opacity: 1;
+      }
+      .modal {
+        display: none;
+      }
+      .modal.open {
+        display: flex;
+      }
+      .modal-content {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal * {
+        font-style: normal !important;
+        font-weight: normal !important;
+        transform: none !important;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-800">
+    <nav
+      class="bg-white shadow-md p-4 flex justify-between items-center relative z-30"
+    >
+      <div class="text-xl font-bold text-gray-800">Stock Overview</div>
+      <div class="relative">
+        <button
+          id="profile-menu-button"
+          class="flex items-center space-x-2 text-gray-600 hover:text-gray-900 focus:outline-none"
+        >
+          <svg
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 0a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <span>Profile</span>
+        </button>
+        <div
+          id="profile-menu"
+          class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-40 hidden"
+        >
+          <a
+            href="#"
+            class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >Settings</a
+          >
+          <button
+            hx-post="/web/logout"
+            hx-trigger="click"
+            hx-target="body"
+            hx-swap="none"
+            class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-100"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container mx-auto p-6 relative z-10">
+      <h1 class="text-3xl font-extrabold text-gray-900 mb-8">
+        Your Stock Dashboard
+      </h1>
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-700">Stock List</h2>
+        <button
+          hx-get="/web/stocks/add-form"
+          hx-target="#inner-modal"
+          hx-swap="innerHTML"
+          onclick="openModal()"
+          hx-on:htmx:after-settle="tailwind.config = {}"
+          class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md shadow-sm flex items-center space-x-1"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+            />
+          </svg>
+          <span>Add Stock</span>
+        </button>
+      </div>
+      <div
+        id="stock-list-container"
+        hx-get="/web/stocks"
+        hx-trigger="load, stockAdded from:body"
+        hx-swap="innerHTML"
+        class="bg-white p-4 rounded-lg shadow-md"
+      >
+        <p class="text-center text-gray-500">Memuat daftar stok...</p>
+      </div>
+    </main>
+
+      <div id="stock-modal" class="modal fixed inset-0 z-50">
+        <div class="fixed inset-0 bg-gray-600 bg-opacity-50 modal-backdrop" onclick="closeModal()"></div>
+        <div id="modal-content" class="modal-content p-4"> 
+            <div id="inner-modal" class="relative bg-white rounded-lg shadow-xl max-w-lg w-full mx-auto p-6">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const profileButton = document.getElementById("profile-menu-button");
+        const profileMenu = document.getElementById("profile-menu");
+
+        // Toggle dropdown saat tombol diklik
+        profileButton.addEventListener("click", function (e) {
+            e.stopPropagation(); // Biar klik tidak langsung nutup menu
+            profileMenu.classList.toggle("hidden");
+        });
+
+        // Tutup dropdown kalau klik di luar menu
+        document.addEventListener("click", function (e) {
+        if (!profileMenu.contains(e.target) && !profileButton.contains(e.target)) {
+            profileMenu.classList.add("hidden");
+        }
+        });
+
+
+      // HANYA ADA SATU FUNGSI OPEN DAN CLOSE
+      function openModal() {
+        const modal = document.getElementById("stock-modal"); // <-- Targetkan ID modal yang benar
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+
+        // Kita KOSONGKAN target-nya, TAPI biarkan HTMX yang mengisi
+        document.getElementById("inner-modal").innerHTML =
+          '<p class="text-center text-gray-500 py-4">Memuat formulir...</p>';
+      }
+
+      function closeModal() {
+        const modal = document.getElementById("stock-modal"); // <-- Targetkan ID modal yang benar
+        modal.classList.remove("open");
+        document.body.style.overflow = "";
+        document.getElementById("inner-modal").innerHTML = ""; // Kosongkan saat ditutup
+      }
+
+      // HAPUS openModalEdit() dan closeModalEdit() (Sudah dihapus)
+
+      // Event listener (Tidak berubah)
+      document.body.addEventListener("stockAdded", function (evt) {
+        closeModal(); // Hanya panggil satu fungsi close
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          closeModal(); // Hanya panggil satu fungsi close
+        }
+      });
+      document.addEventListener("DOMContentLoaded", function () {
+        closeModal(); // Hanya panggil satu fungsi close
+      });
+    </script>
+  </body>
+</html>

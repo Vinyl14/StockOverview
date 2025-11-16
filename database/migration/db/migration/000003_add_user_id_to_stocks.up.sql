@@ -1,0 +1,6 @@
+ALTER TABLE stocks
+ADD COLUMN user_id UUID NOT NULL,
+ADD CONSTRAINT fk_user
+    FOREIGN KEY (user_id)
+    REFERENCES users(id)
+    ON DELETE CASCADE;
